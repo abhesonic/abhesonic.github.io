@@ -1,0 +1,67 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to calculate mortgage payoff with extra payments in Excel or Google Sheets</title><meta name="description" content="Formulas to see how extra payments shorten your mortgage: PMT for the regular payment, NPER for the new payoff time, interest saved, remaining balance with FV, an amortization schedule with an extra column, bi-weekly payments and lump sums – with a worked example.">
+<link rel="canonical" href="https://abhesonic.github.io/guides/mortgage-payoff-extra-payments-excel.html">
+<meta property="og:title" content="How to calculate mortgage payoff with extra payments in Excel or Google Sheets"><meta property="og:description" content="Formulas to see how extra payments shorten your mortgage: PMT for the regular payment, NPER for the new payoff time, interest saved, remaining balance with FV, an amortization schedule with an extra column, bi-weekly payments and lump sums – with a worked example."><meta property="og:image" content="https://abhesonic.github.io/templates/img/mortgage-payoff-calculator.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to calculate mortgage payoff with extra payments in Excel or Google Sheets", "description": "Formulas to see how extra payments shorten your mortgage: PMT for the regular payment, NPER for the new payoff time, interest saved, remaining balance with FV, an amortization schedule with an extra column, bi-weekly payments and lump sums \u2013 with a worked example.", "datePublished": "2026-12-01", "author": {"@type": "Person", "name": "Akbar (abhesonic)"}, "publisher": {"@type": "Organization", "name": "abhesonic"}}</script><style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--surface:#fff;--border:#e3e0d8;--text:#1c1b19;--muted:#6e6a61;--accent:#15803d;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--surface:#1d1c1a;--border:#34322e;--text:#edebe6;--muted:#a29e94;--accent:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:40px 16px 60px}
+nav{font-size:14px;margin-bottom:18px}nav a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,36px);line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px;margin:6px 0 18px}
+h2{font-size:21px;margin:28px 0 8px}ul,ol{padding-left:20px}li{margin:4px 0}
+code{font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;word-break:break-word}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:15px}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}th{background:var(--surface)}
+.meta{color:var(--muted);font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}footer a{color:inherit}
+</style></head><body><main>
+<nav><a href="../">abhesonic</a> · <a href="./">Guides</a></nav>
+<h1>How to calculate mortgage payoff with extra payments in Excel or Google Sheets</h1><p class="meta">Updated 2026-12-01</p>
+<p class="lead">"If I pay $200 extra a month, when is my house paid off?" A spreadsheet answers that in one formula, and an amortization schedule shows exactly where the money goes. Here are the formulas, tested on a worked example.</p>
+<h2>The example loan</h2>
+<p>We use a $300,000 loan at 6.5% interest for 30 years (360 monthly payments). Put the inputs in cells:</p>
+<table><tr><th>Cell</th><th>Input</th><th>Value</th></tr>
+<tr><td>B1</td><td>Loan amount</td><td>300000</td></tr>
+<tr><td>B2</td><td>Annual interest rate</td><td>6.5%</td></tr>
+<tr><td>B3</td><td>Years</td><td>30</td></tr>
+<tr><td>B4</td><td>Extra per month</td><td>200</td></tr></table>
+<p>All formulas below work the same in Excel and Google Sheets. The rate is divided by 12 because payments are monthly.</p>
+<h2>1. The regular monthly payment (PMT)</h2>
+<p><code>=PMT(B2/12, B3*12, -B1)</code> returns <b>$1,896.20</b>. That is principal and interest only – property tax, insurance and PMI come on top. The minus sign in front of the loan just makes the result positive.</p>
+<p>Total interest over the full 30 years: <code>=B5*B3*12-B1</code> (with the payment in B5) = <b>$382,633</b>. Seeing that number is usually what makes people look at extra payments.</p>
+<h2>2. The new payoff time with extra payments (NPER)</h2>
+<p><code>=NPER(B2/12, -(B5+B4), B1)</code> returns the number of months when you pay the regular payment plus the extra. Divide by 12 for years.</p>
+<table><tr><th>Extra per month</th><th>Months to pay off</th><th>Years</th><th>Total interest</th><th>Interest saved</th></tr>
+<tr><td>$0</td><td>360</td><td>30.0</td><td>$382,633</td><td>–</td></tr>
+<tr><td>$100</td><td>311.4</td><td>26.0</td><td>$321,639</td><td>$60,995</td></tr>
+<tr><td>$200</td><td>276.3</td><td>23.0</td><td>$279,185</td><td>$103,449</td></tr>
+<tr><td>$500</td><td>209.9</td><td>17.5</td><td>$202,874</td><td>$179,759</td></tr></table>
+<p>Interest with extra payments: <code>=(B5+B4)*NPER(B2/12,-(B5+B4),B1)-B1</code>. Interest saved is the difference between the two totals. The last payment is smaller than the others, which is why NPER gives a fraction of a month; the table above was checked against a month-by-month schedule.</p>
+<p>Payoff date: <code>=EDATE(first_payment_date, ROUNDUP(NPER(...),0)-1)</code>, formatted as a date.</p>
+<h2>3. The balance after a number of payments (FV)</h2>
+<p>To see what you still owe after 5 years (60 payments) without a schedule: <code>=-FV(B2/12, 60, -B5, B1)</code> = <b>$280,833</b>. Early on most of each payment is interest – after five years only about $19,000 of the $300,000 is repaid. The interest paid in year 1 alone is <code>=-CUMIPMT(B2/12, B3*12, B1, 1, 12, 0)</code> = <b>$19,401</b>.</p>
+<p>This is also how you use the formulas for an existing mortgage: put today's balance in B1, the remaining months instead of B3*12, and your current rate.</p>
+<h2>4. An amortization schedule with an extra column</h2>
+<p>The formulas above assume the same extra every month. To mix in a yearly bonus or a one-time lump sum, build a schedule – one row per month:</p>
+<table><tr><th>Column</th><th>Header</th><th>Formula in row 2 (fill down)</th></tr>
+<tr><td>A</td><td>Month</td><td>1, 2, 3 …</td></tr>
+<tr><td>B</td><td>Start balance</td><td><code>=$B$1</code> in the first row, then <code>=F2</code> from the next row on</td></tr>
+<tr><td>C</td><td>Interest</td><td><code>=B2*$B$2/12</code></td></tr>
+<tr><td>D</td><td>Extra</td><td>type any amount for that month</td></tr>
+<tr><td>E</td><td>Principal</td><td><code>=MIN($B$5-C2+D2, B2)</code></td></tr>
+<tr><td>F</td><td>End balance</td><td><code>=B2-E2</code></td></tr></table>
+<p>The <code>MIN</code> stops the last payment from pushing the balance below zero. The loan is paid off in the first month where F reaches 0: <code>=MATCH(0,F:F,0)-1</code> (subtract the header row). Total interest is <code>=SUM(C:C)</code> – make the schedule 360 rows long and the rows after payoff show 0.</p>
+<p>In the example, one lump sum of $10,000 in month 12 (and nothing else extra) pays the loan off in 329 months instead of 360 and saves about <b>$50,000</b> of interest. Money paid early saves the most, because it stops interest from building on that amount for the rest of the loan.</p>
+<h2>5. Bi-weekly payments</h2>
+<p>Paying half the monthly payment every two weeks means 26 half-payments, or 13 full payments a year instead of 12. In the schedule that is the same as putting one extra full payment ($1,896) in column D once a year. For the example loan that pays it off in about <b>24 years and 4 months</b> and saves roughly $84,000 of interest. Two things to check with your lender first: that the half-payments are applied when they arrive rather than held until the month is complete, and that there is no fee for a bi-weekly program. Adding 1/12 of a payment ($158) every month gives almost the same result with no setup.</p>
+<h2>Before you send extra money</h2>
+<ul><li>Tell the lender the extra is for <b>principal</b>; otherwise it may be counted as an early next payment.</li>
+<li>Check the loan for prepayment penalties.</li>
+<li>Compare with other uses of the money: high-interest debt, an emergency fund and retirement matching often come first. Paying down a 6.5% loan is like a guaranteed 6.5% return; a 3% loan is a different decision.</li></ul>
+<p class="meta">This guide explains spreadsheet math, not financial advice. Your lender's statement is the final word on your balance.</p>
+<h2>Ready-made option</h2>
+<p>The <a href="../templates/mortgage-payoff-calculator.html">Mortgage Payoff Calculator</a> (US$17, Excel and Google Sheets) has the full schedule built in: extra monthly, yearly, bi-weekly and lump-sum payments, your new payoff date, time and interest saved, a what-if table for 8 extra amounts and PMI drop-off. If you also have credit cards or car loans, the <a href="../templates/debt-payoff-planner.html">Debt Payoff Planner</a> sorts them with the <a href="debt-snowball-vs-avalanche.html">snowball or avalanche method</a>.</p>
+<a class="btn" href="../templates/mortgage-payoff-calculator.html">See the template</a>
+</main><footer><a href="../templates/">Spreadsheet templates</a> · <a href="./">More guides</a> · <a href="../tablegrab/">TableGrab</a> · <a href="../batchgrab/">BatchGrab</a> · <a href="mailto:muhakbaryusuf.ppp@gmail.com">support</a></footer></body></html>
