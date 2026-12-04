@@ -21,3 +21,4 @@ Published guides (do not duplicate topics):
 - how-to-calculate-weighted-grades-in-excel (24 Nov 2026)
 - scrape-multiple-pages-into-excel (27 Nov 2026)
 - mortgage-payoff-extra-payments-excel (1 Dec 2026)
+- download-multiple-files-at-once-chrome (4 Dec 2026)
