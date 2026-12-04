@@ -1,0 +1,74 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to download multiple files at once in Chrome (and fix &quot;only the first file downloaded&quot;)</title><meta name="description" content="Download many files in one go in Chrome: the two settings that block bulk downloads, ZIP downloads in Drive and Gmail, the BatchGrab extension, building a list of links with a SEQUENCE formula, and wget.">
+<link rel="canonical" href="https://abhesonic.github.io/guides/download-multiple-files-at-once-chrome.html">
+<meta property="og:title" content="How to download multiple files at once in Chrome (and fix &quot;only the first file downloaded&quot;)"><meta property="og:description" content="Download many files in one go in Chrome: the two settings that block bulk downloads, ZIP downloads in Drive and Gmail, the BatchGrab extension, building a list of links with a SEQUENCE formula, and wget."><meta property="og:image" content="https://abhesonic.github.io/batchgrab/screenshot.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to download multiple files at once in Chrome (and fix \"only the first file downloaded\")", "description": "Download many files in one go in Chrome: the two settings that block bulk downloads, ZIP downloads in Drive and Gmail, the BatchGrab extension, building a list of links with a SEQUENCE formula, and wget.", "datePublished": "2026-12-04", "author": {"@type": "Person", "name": "Akbar (abhesonic)"}, "publisher": {"@type": "Organization", "name": "abhesonic"}}</script><style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--surface:#fff;--border:#e3e0d8;--text:#1c1b19;--muted:#6e6a61;--accent:#15803d;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--surface:#1d1c1a;--border:#34322e;--text:#edebe6;--muted:#a29e94;--accent:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:40px 16px 60px}
+nav{font-size:14px;margin-bottom:18px}nav a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,36px);line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px;margin:6px 0 18px}
+h2{font-size:21px;margin:28px 0 8px}ul,ol{padding-left:20px}li{margin:4px 0}
+code{font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;word-break:break-word}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:15px}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}th{background:var(--surface)}
+.meta{color:var(--muted);font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}footer a{color:inherit}
+.faq p{margin:2px 0 12px}.faq b{display:block}
+pre{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;overflow-x:auto;font-size:14px}pre code{background:none;border:0;padding:0}
+</style></head><body><main>
+<nav><a href="../">abhesonic</a> · <a href="./">Guides</a></nav>
+<h1>How to download multiple files at once in Chrome (and fix &quot;only the first file downloaded&quot;)</h1><p class="meta">Updated 2026-12-04</p>
+<p class="lead">Twenty invoices in a client portal, a folder of lecture slides, every audio clip on a resources page: Chrome is happy to download one file at a time, but it has no "select all and download" button. Here is how to get many files in one go – and how to stop Chrome getting in the way.</p>
+
+<h2>Step 0: two Chrome settings that block bulk downloads</h2>
+<p>Most "Chrome only downloaded the first file" problems come from one of these two settings, so check them before anything else.</p>
+<ol><li><b>Automatic downloads.</b> When a page or an extension starts several downloads in a row, Chrome shows a prompt in the address bar asking whether the site may download multiple files. If you (or a policy) chose <i>Block</i>, only the first file arrives. Fix it under <b>Settings → Privacy and security → Site settings → Additional permissions → Automatic downloads</b>: keep the default that lets sites ask, and remove the site from the <i>Not allowed</i> list if it is there. You can also click the icon at the right of the address bar on that page and choose to always allow it.</li>
+<li><b>Ask where to save each file.</b> Under <b>Settings → Downloads</b>, the switch <i>Ask where to save each file before downloading</i> opens a Save dialog for every single file. For 30 files that means 30 dialogs. Turn it off while you do a bulk download; you can turn it back on afterwards.</li></ol>
+<p>While you are in <b>Settings → Downloads</b>, note the download <b>Location</b>. Pointing it to an empty folder for the job makes it easy to find and check the files afterwards.</p>
+
+<h2>Method 1: let the website zip them for you</h2>
+<p>Many services already have a multi-file download, it is just easy to miss:</p>
+<ul><li><b>Google Drive:</b> select several files with Ctrl+click (Cmd+click on a Mac) or Shift+click, then right-click and choose <i>Download</i>. Drive packs them into a ZIP. Downloading a whole folder works the same way.</li>
+<li><b>Gmail:</b> an email with several attachments shows a <i>Download all</i> button above the attachments, which saves them as one ZIP.</li>
+<li><b>Dropbox, OneDrive and most file-sharing links:</b> select the files or open the shared folder and use its Download button; the result is usually a ZIP.</li></ul>
+<p>If the site offers this, use it: one file is faster to download and keeps the folder structure. Unzip with right-click → <i>Extract All</i> on Windows, or a double-click on a Mac.</p>
+
+<h2>Method 2: Alt+click each link</h2>
+<p>On an ordinary web page, Alt+click a link (Option+click on a Mac) to download it directly, or right-click → <i>Save link as…</i>. For a handful of files this is fine and needs nothing installed. Past ten files it becomes slow and it is easy to skip one or save the same file twice.</p>
+
+<h2>Method 3: BatchGrab – tick the files, download in one batch</h2>
+<p><a href="../batchgrab/">BatchGrab</a> is the Chrome extension we make for this. It scans the page you are viewing, lists every downloadable file – images, PDFs, documents, archives, audio and video links – and downloads the ones you tick in one batch.</p>
+<ol><li>Install BatchGrab from the <a href="https://chromewebstore.google.com/detail/dcojmdkdafgplmplpohefblbkciooidh">Chrome Web Store</a>.</li>
+<li>Open the page. If it loads more items as you scroll, scroll to the bottom first, then click the BatchGrab icon (or press <b>Rescan</b>).</li>
+<li>Filter by file type with one click, or search by name or link text, for example "invoice" or "2026".</li>
+<li>Select the files and press <b>Download</b>. You can pause, resume, cancel and retry files that failed.</li></ol>
+<p>The free version downloads up to 20 files per batch. <a href="../batchgrab/">BatchGrab Pro</a> (US$9.99 one-time, no subscription) removes the limit and adds one ZIP for the whole batch, rename patterns (running numbers, link text, domain, date), automatic folders by site and file type, and grabbing files from all open tabs at once. It runs in your browser: no account and no tracking.</p>
+
+<h2>Method 4: download a list of links</h2>
+<p>Sometimes you already have the addresses: in an email, a spreadsheet export or a CSV. Paste them into BatchGrab's <b>Paste a list of links</b> box (one per line, available in the free version) and it downloads them without visiting each page.</p>
+<p>If the file names follow a pattern, a spreadsheet can write the list for you. In Excel 365 or Google Sheets, this one formula produces twelve links, <code>report-01.pdf</code> to <code>report-12.pdf</code>:</p>
+<pre><code>="https://example.com/files/report-"&amp;TEXT(SEQUENCE(12),"00")&amp;".pdf"</code></pre>
+<p><code>SEQUENCE(12)</code> gives the numbers 1 to 12 and <code>TEXT(…,"00")</code> pads them to two digits so 1 becomes 01. Drop the <code>TEXT</code> part if the site does not use leading zeros. Copy the column and paste it into the link box. Check one address in the browser first – a guessed pattern that does not exist will just give you error pages.</p>
+<p>Comfortable with a terminal? Save the list as <code>links.txt</code> and run <code>wget -i links.txt</code>. wget is built into most Linux systems; on Windows and macOS you need to install it first, and it cannot download files that require your browser login.</p>
+
+<h2>Which method should you use?</h2>
+<ul><li><b>Files in Drive, Gmail, Dropbox or OneDrive:</b> the service's own Download (method 1).</li>
+<li><b>Fewer than ten links on a page:</b> Alt+click or Save link as.</li>
+<li><b>Ten or more files on one or a few pages, no coding:</b> BatchGrab.</li>
+<li><b>You already have the URLs:</b> paste the list into BatchGrab, or wget.</li></ul>
+
+<h2>Troubleshooting</h2>
+<div class="faq">
+<p><b>Only the first file downloaded.</b>The site is blocked from automatic downloads. Allow it as described in step 0, then try again.</p>
+<p><b>A Save dialog opens for every file.</b>Turn off <i>Ask where to save each file before downloading</i> in Settings → Downloads.</p>
+<p><b>Files are tiny or will not open.</b>You probably saved a web page (a login screen or a viewer page) instead of the file. Sign in, open one link to see where the real file lives, and download from there.</p>
+<p><b>Some files show "Failed – Network error" or "Forbidden".</b>Open <code>chrome://downloads</code> and press Retry; some sites limit how fast you can download, so smaller batches help. "Forbidden" usually means the link expired or needs you to be signed in.</p>
+<p><b>Names are random, like 8f3a2c.pdf.</b>That is the name the server sent. BatchGrab Pro can rename files with the link text, a number, the domain or the date.</p>
+</div>
+<p class="meta">Please only download files you have the right to save, and respect each site's terms. Downloading from YouTube and streaming sites is not supported.</p>
+<a class="btn" href="../batchgrab/">See BatchGrab</a>
+<p>Looking for one file type? See <a href="download-all-pdfs-from-a-webpage.html">how to download all PDFs from a web page</a> or <a href="download-all-images-from-a-webpage.html">how to download all images from a web page</a>. Need the data in a table instead of files? Try <a href="../tablegrab/">TableGrab</a>.</p>
+</main><footer><a href="../templates/">Spreadsheet templates</a> · <a href="./">More guides</a> · <a href="../tablegrab/">TableGrab</a> · <a href="../batchgrab/">BatchGrab</a> · <a href="mailto:muhakbaryusuf.ppp@gmail.com">support</a></footer></body></html>
