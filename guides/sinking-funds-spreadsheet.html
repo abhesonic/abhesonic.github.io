@@ -1,0 +1,76 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinking funds spreadsheet: how much to save per month and per paycheck (Excel &amp; Google Sheets formulas)</title><meta name="description" content="How to set up sinking funds in a spreadsheet: which funds to create, the formula for the monthly amount, per-paycheck amounts for weekly, bi-weekly and twice-a-month pay, a deposit log, progress bars and an on-track / behind status – with a worked example.">
+<link rel="canonical" href="https://abhesonic.github.io/guides/sinking-funds-spreadsheet.html">
+<meta property="og:title" content="Sinking funds spreadsheet: how much to save per month and per paycheck (Excel &amp; Google Sheets formulas)"><meta property="og:description" content="How to set up sinking funds in a spreadsheet: which funds to create, the formula for the monthly amount, per-paycheck amounts for weekly, bi-weekly and twice-a-month pay, a deposit log, progress bars and an on-track / behind status – with a worked example."><meta property="og:image" content="https://abhesonic.github.io/templates/img/sinking-funds-tracker.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Sinking funds spreadsheet: how much to save per month and per paycheck (Excel & Google Sheets formulas)", "description": "How to set up sinking funds in a spreadsheet: which funds to create, the formula for the monthly amount, per-paycheck amounts for weekly, bi-weekly and twice-a-month pay, a deposit log, progress bars and an on-track / behind status – with a worked example.", "datePublished": "2026-12-08", "author": {"@type": "Person", "name": "Akbar (abhesonic)"}, "publisher": {"@type": "Organization", "name": "abhesonic"}}</script><style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--surface:#fff;--border:#e3e0d8;--text:#1c1b19;--muted:#6e6a61;--accent:#15803d;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--surface:#1d1c1a;--border:#34322e;--text:#edebe6;--muted:#a29e94;--accent:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:40px 16px 60px}
+nav{font-size:14px;margin-bottom:18px}nav a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,36px);line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px;margin:6px 0 18px}
+h2{font-size:21px;margin:28px 0 8px}ul,ol{padding-left:20px}li{margin:4px 0}
+code{font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;word-break:break-word}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:15px}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}th{background:var(--surface)}
+.tw{overflow-x:auto}
+.meta{color:var(--muted);font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}footer a{color:inherit}
+</style></head><body><main>
+<nav><a href="../">abhesonic</a> · <a href="./">Guides</a></nav>
+<h1>Sinking funds spreadsheet: how much to save per month and per paycheck (Excel &amp; Google Sheets formulas)</h1><p class="meta">Updated 2026-12-08</p>
+<p class="lead">Most "budget emergencies" are not emergencies at all: car insurance, holiday gifts, the annual software renewal, new tyres. A sinking fund turns each of those into a small, boring monthly amount. Here is how to set them up in a spreadsheet and the formulas that tell you exactly what to set aside.</p>
+<h2>What a sinking fund is (and how it differs from an emergency fund)</h2>
+<p>A sinking fund is money you save on purpose for an expense you <i>know</i> is coming – you just do not pay it every month. An emergency fund is for things you cannot predict, like losing a job. Keep them apart: if the holiday money and the emergency money sit in one pot, one of them always ends up short.</p>
+<p>Good candidates are anything that arrives once or a few times a year:</p>
+<ul><li>Insurance paid yearly or half-yearly (car, home, renters)</li>
+<li>Car maintenance, tyres and registration</li>
+<li>Holidays, birthdays and other gifts</li>
+<li>Travel and vacations</li>
+<li>Annual subscriptions and memberships</li>
+<li>Medical and dental costs you expect, pet vet visits</li>
+<li>Replacing a phone or laptop, home repairs</li></ul>
+<p>Start with 4–6 funds. Too many tiny funds make the plan hard to follow.</p>
+<h2>Layout: one row per fund</h2>
+<p>Use one sheet called <b>Funds</b> with these columns, starting in row 2:</p>
+<div class="tw"><table><tr><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+<tr><td>Fund</td><td>Target amount</td><td>Target date</td><td>Saved so far</td><td>Months left</td><td>Needed per month</td><td>Planned per month</td></tr></table></div>
+<p>Columns A–C and G are what you type. D, E and F are formulas.</p>
+<h2>The core formulas</h2>
+<ul><li><b>Months left</b> (counts the monthly deposits you can still make before the target month):<br><code>=MAX(1,(YEAR(C2)-YEAR(TODAY()))*12+MONTH(C2)-MONTH(TODAY()))</code><br>The <code>MAX(1,…)</code> stops a divide-by-zero error in the month the bill is due. <code>DATEDIF(TODAY(),C2,"m")</code> also works, but it counts only <i>complete</i> months, so it can come out one lower than the number of paydays you really have.</li>
+<li><b>Needed per month</b>: <code>=MAX(0,(B2-D2)/E2)</code>. Wrap it in <code>ROUNDUP(…,0)</code> if you prefer whole dollars.</li>
+<li><b>Total to set aside each month</b>: <code>=SUM(F2:F20)</code>. This is the line that goes into your monthly budget.</li>
+<li><b>Progress</b>: <code>=IF(B2=0,0,MIN(1,D2/B2))</code>, formatted as a percentage.</li></ul>
+<h2>Per-paycheck amounts</h2>
+<p>If you are paid more often than monthly, convert the monthly total using the number of paychecks in a year:</p>
+<ul><li>Weekly (52 paychecks): <code>=F22*12/52</code></li>
+<li>Bi-weekly, every two weeks (26 paychecks): <code>=F22*12/26</code></li>
+<li>Twice a month, e.g. the 1st and 15th (24 paychecks): <code>=F22/2</code></li></ul>
+<p>Note that bi-weekly is <i>not</i> the monthly amount divided by two: 26 paychecks a year means two months each year have a third paycheck.</p>
+<h2>A worked example</h2>
+<p>Four funds, with the months left already worked out:</p>
+<div class="tw"><table><tr><th>Fund</th><th>Target</th><th>Saved</th><th>Months left</th><th>Needed / month</th></tr>
+<tr><td>Car insurance</td><td>$1,200</td><td>$300</td><td>6</td><td>$150</td></tr>
+<tr><td>Holiday gifts</td><td>$900</td><td>$0</td><td>12</td><td>$75</td></tr>
+<tr><td>Car repairs</td><td>$1,000</td><td>$400</td><td>10</td><td>$60</td></tr>
+<tr><td>Vacation</td><td>$2,400</td><td>$600</td><td>8</td><td>$225</td></tr>
+<tr><th>Total</th><td></td><td></td><td></td><th>$510</th></tr></table></div>
+<p>So this household sets aside $510 a month. Paid bi-weekly that is $510 × 12 ÷ 26 = <b>$235.38 per paycheck</b>; paid weekly it is <b>$117.69</b>; paid twice a month it is <b>$255</b>.</p>
+<h2>On track or behind?</h2>
+<p>Column G holds what you actually plan to put in each month. Compare it with column F:</p>
+<ul><li><b>Status</b>: <code>=IF(D2&gt;=B2,"Fully funded",IF(G2&lt;F2,"Behind by "&amp;TEXT(F2-G2,"$0.00"),"On track"))</code></li>
+<li><b>Fully funded by</b> at your planned amount: <code>=IF(D2&gt;=B2,TODAY(),IF(G2&lt;=0,"No plan",EDATE(TODAY(),ROUNDUP((B2-D2)/G2,0))))</code>, formatted as a month and year.</li></ul>
+<p>In the example, if you only plan $200 a month for the vacation, the status reads "Behind by $25.00" and the fund is full after 9 months – one month after the 8-month target. You can then raise the amount, push the trip back a month, or trim the budget.</p>
+<h2>Track deposits in a log, not by overwriting balances</h2>
+<p>Typing a new balance each time loses your history. Instead add a <b>Log</b> sheet with Date, Fund and Amount (withdrawals as negative numbers), and make "Saved so far" a formula:</p>
+<p><code>=SUMIFS(Log!C:C,Log!B:B,A2)</code></p>
+<p>Use a drop-down list (Data validation pointing to the fund names) in Log column B so a typo never creates a "new" fund. A pivot table, or <code>SUMIFS</code> with a date range, then shows how much went into each fund per month.</p>
+<h2>A shortcut for yearly bills</h2>
+<p>For costs that repeat every year at about the same amount, you can skip the date maths: add up the yearly amounts and divide by 12. Car registration $150, renters insurance $360, a $480 software subscription and $1,200 car insurance add up to $2,190 a year, or <b>$182.50 a month</b>. The date-based method above is better for one-off goals and when a fund starts late.</p>
+<h2>Where to keep the money</h2>
+<p>Many people keep all sinking funds in one separate savings account and let the spreadsheet split it into funds; others use a bank that offers several named savings "buckets". Either way, the spreadsheet total of all funds should match the account balance – check it once a month. This guide is general information about organising savings, not financial advice.</p>
+<h2>Ready-made option</h2>
+<p>The <a href="../templates/sinking-funds-tracker.html">Sinking Funds Tracker</a> (US$9, Excel and Google Sheets) does all of this for up to 40 funds: months left, amount needed per month and per paycheck for weekly, bi-weekly or twice-a-month pay, an on-track / behind status, a "fully funded by" month, progress bars and a deposit log with drop-down lists. If you prefer spending cash in envelopes, the <a href="../templates/cash-envelope-budget.html">Cash Envelope Budget</a> works the same idea with physical cash, and the <a href="../templates/budget-expense-planner.html">Budget &amp; Expense Planner</a> covers the rest of your monthly budget.</p>
+<a class="btn" href="../templates/sinking-funds-tracker.html">See the template</a>
+</main><footer><a href="../templates/">Spreadsheet templates</a> · <a href="./">More guides</a> · <a href="../tablegrab/">TableGrab</a> · <a href="../batchgrab/">BatchGrab</a> · <a href="mailto:muhakbaryusuf.ppp@gmail.com">support</a></footer></body></html>
