@@ -23,3 +23,4 @@ Published guides (do not duplicate topics):
 - mortgage-payoff-extra-payments-excel (1 Dec 2026)
 - download-multiple-files-at-once-chrome (4 Dec 2026)
 - sinking-funds-spreadsheet (8 Dec 2026)
+- scrape-product-prices-from-website-to-spreadsheet (11 Dec 2026)
