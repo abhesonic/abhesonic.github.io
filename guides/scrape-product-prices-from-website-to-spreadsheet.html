@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to scrape product prices from a website into Google Sheets or Excel (and track price changes)</title><meta name="description" content="Get product names and prices from a shop page into a spreadsheet without coding: Google Sheets IMPORTXML, turning &quot;$1,299.00&quot; text into numbers, product grids with the TableGrab extension, and formulas to compare price snapshots, find the cheapest store and price per unit.">
+<link rel="canonical" href="https://abhesonic.github.io/guides/scrape-product-prices-from-website-to-spreadsheet.html">
+<meta property="og:title" content="How to scrape product prices from a website into Google Sheets or Excel (and track price changes)"><meta property="og:description" content="Get product names and prices from a shop page into a spreadsheet without coding: Google Sheets IMPORTXML, turning &quot;$1,299.00&quot; text into numbers, product grids with the TableGrab extension, and formulas to compare price snapshots, find the cheapest store and price per unit."><meta property="og:image" content="https://abhesonic.github.io/tablegrab/screenshot.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How to scrape product prices from a website into Google Sheets or Excel (and track price changes)", "description": "Get product names and prices from a shop page into a spreadsheet without coding: Google Sheets IMPORTXML, turning \"$1,299.00\" text into numbers, product grids with the TableGrab extension, and formulas to compare price snapshots, find the cheapest store and price per unit.", "datePublished": "2026-12-11", "author": {"@type": "Person", "name": "Akbar (abhesonic)"}, "publisher": {"@type": "Organization", "name": "abhesonic"}}</script><style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--surface:#fff;--border:#e3e0d8;--text:#1c1b19;--muted:#6e6a61;--accent:#15803d;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--surface:#1d1c1a;--border:#34322e;--text:#edebe6;--muted:#a29e94;--accent:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:40px 16px 60px}
+nav{font-size:14px;margin-bottom:18px}nav a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,36px);line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px;margin:6px 0 18px}
+h2{font-size:21px;margin:28px 0 8px}ul,ol{padding-left:20px}li{margin:4px 0}
+code{font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;word-break:break-word}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:15px}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}th{background:var(--surface)}
+.meta{color:var(--muted);font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}footer a{color:inherit}
+.faq p{margin:2px 0 12px}.faq b{display:block}
+</style></head><body><main>
+<nav><a href="../">abhesonic</a> · <a href="./">Guides</a></nav>
+<h1>How to scrape product prices from a website into Google Sheets or Excel (and track price changes)</h1><p class="meta">Updated 2026-12-11</p>
+<p class="lead">Checking competitor prices, watching for a sale or comparing suppliers all start the same way: getting a list of products and prices off a web page and into a spreadsheet you can sort. Here are the no-code ways to do it, the formulas that turn price text into real numbers, and a simple layout to see what changed since last week.</p>
+
+<h2>First: why a plain copy-paste usually fails</h2>
+<p>Most shop pages are not HTML tables. Each product is a "card" with an image, a name, a rating, a price and a button. When you select the page and paste it into a sheet you get one long column with everything mixed together. Excel's <i>Data → Get Data → From Web</i> and Google Sheets' <code>IMPORTHTML</code> have the same problem: they only see real <code>&lt;table&gt;</code> and <code>&lt;ul&gt;/&lt;ol&gt;</code> elements, so a product grid often comes back as "No tables found" or as navigation menus. You need a method that reads the cards themselves.</p>
+
+<h2>Method 1: Google Sheets IMPORTXML (simple public pages)</h2>
+<p><code>IMPORTXML</code> pulls any part of a page that you can describe with an XPath. To find the right one:</p>
+<ol><li>Open the product page or category page in Chrome, right-click a price and choose <b>Inspect</b>.</li>
+<li>Look at the highlighted element. You will see something like <code>&lt;span class="price"&gt;$24.99&lt;/span&gt;</code>. The class name is what you need.</li>
+<li>Do the same for the product name, for example <code>&lt;h2 class="product-title"&gt;</code>.</li></ol>
+<p>Put the page address in <code>A1</code> and use:</p>
+<ul><li>Names: <code>=IMPORTXML(A1,"//h2[@class='product-title']")</code></li>
+<li>Prices: <code>=IMPORTXML(A1,"//span[@class='price']")</code></li>
+<li>If the element has several classes (<code>class="price price--sale"</code>), match part of it: <code>=IMPORTXML(A1,"//span[contains(@class,'price')]")</code></li></ul>
+<p>Put the two formulas side by side in columns B and C. Check that both return the same number of rows: if one product has no price (sold out) the lists shift and names no longer line up with prices.</p>
+<p><b>Limits you will hit.</b> IMPORTXML reads the page the way a server would, without running JavaScript, so pages that build the product list in the browser return <code>#N/A</code> or "Imported content is empty". Many large retailers also block these requests. Google refreshes the formulas on its own schedule (roughly hourly), so it is not a real-time feed. Excel has no IMPORTXML; its <code>WEBSERVICE</code> function returns raw HTML and is not available in Excel for the web or on a Mac.</p>
+
+<h2>Method 2: product grids, Load more and pages behind a login (TableGrab)</h2>
+<p>When the products are loaded by JavaScript, spread over several pages, or only visible after you sign in to a supplier portal, it is easier to collect them from the page you already have open in Chrome. <a href="../tablegrab/">TableGrab</a> is a free Chrome extension that recognises repeated product cards and turns them into columns: name, price, link, image address and so on.</p>
+<ol><li>Open the category or search results page and click the TableGrab icon.</li>
+<li>Untick the columns you do not need and rename the rest (for example <i>Product</i>, <i>Price</i>, <i>URL</i>).</li>
+<li>If the results continue on more pages, press <b>Find it</b> and click the page's Next or Load more button, then <b>Start</b>. The free version collects 3 pages per run; Pro (one-time US$19) goes up to 500 and can save the setup for each website.</li>
+<li>Press <b>Copy</b> and paste into your sheet, or download a CSV.</li></ol>
+<p>Keep the <i>URL</i> column. It is the most reliable ID for a product when you compare prices later, because names change more often than links.</p>
+
+<h2>Turn price text into numbers</h2>
+<p>Scraped prices arrive as text like <code>$1,299.00</code> or <code>US$ 24.99</code>, so <code>SUM</code> and sorting ignore them. Clean them in a new column:</p>
+<table><tr><th>Price looks like</th><th>Formula (price text in C2)</th><th>Result</th></tr>
+<tr><td>$1,299.00</td><td>Google Sheets: <code>=VALUE(REGEXREPLACE(C2,"[^0-9.]",""))</code></td><td>1299</td></tr>
+<tr><td>$1,299.00</td><td>Excel: <code>=VALUE(SUBSTITUTE(SUBSTITUTE(C2,"$",""),",",""))</code></td><td>1299</td></tr>
+<tr><td>1.299,00 € (European)</td><td>Google Sheets: <code>=VALUE(SUBSTITUTE(REGEXREPLACE(C2,"[^0-9,]",""),",","."))</code></td><td>1299</td></tr></table>
+<p>The first formula keeps only digits and the decimal point. Watch out for cells that hold two prices, such as "Was $30 Now $19.99": stripping everything gives 3019.99. In that case scrape only the current-price element, or split the text before cleaning. If your spreadsheet uses a comma as the decimal separator, <code>VALUE("24.99")</code> may fail; set the file's locale (Sheets: <i>File → Settings</i>) to match the prices.</p>
+
+<h2>Track price changes with weekly snapshots</h2>
+<p>A formula that re-reads the page only shows today's price. To see changes, keep snapshots:</p>
+<ol><li>Each time you collect, paste the data as values into a new tab named with the date, for example <code>2026-12-04</code> and <code>2026-12-11</code>. Columns: A = URL, B = Product, C = Price (number).</li>
+<li>In the newest tab, add the old price next to each product: <code>=XLOOKUP(A2,'2026-12-04'!A:A,'2026-12-04'!C:C,"new")</code>. Products that were not there last week show "new".</li>
+<li>Change in percent: <code>=IF(ISNUMBER(D2),(C2-D2)/D2,"")</code>, formatted as a percentage. A drop from 24.99 to 19.99 shows −20.0%.</li>
+<li>Add a conditional format: red when the change is above 0, green when below, so price cuts stand out at a glance.</li></ol>
+<p>Older Excel versions without XLOOKUP can use <code>=IFERROR(INDEX('2026-12-04'!C:C,MATCH(A2,'2026-12-04'!A:A,0)),"new")</code>.</p>
+
+<h2>Compare stores and price per unit</h2>
+<ul><li><b>Cheapest store for each product</b>: put all stores in one list with columns Product, Store, Price, then <code>=MINIFS(C:C,A:A,A2)</code> gives the lowest price for that product, and <code>=IF(C2=MINIFS(C:C,A:A,A2),"cheapest","")</code> marks the winner.</li>
+<li><b>Price per unit</b>: add a Size column (grams, ml, count) and use <code>=C2/E2*100</code> for the price per 100 g. A 500 g pack at $4.49 is $0.90 per 100 g; a 1 kg pack at $6.99 is $0.70, so the bigger pack is cheaper even though the shelf price is higher.</li></ul>
+
+<h2>Play fair</h2>
+<p>Collect prices at a human pace from pages you can open normally, check the site's terms of use, and do not republish other people's product photos or descriptions.</p>
+
+<div class="faq">
+<p><b>IMPORTXML returns #N/A.</b>The XPath does not match, or the products are added by JavaScript. Test the XPath on a single price first; if it still fails, use a browser-based method.</p>
+<p><b>The names and prices do not line up.</b>One product is missing a price. Collect both from the same card (TableGrab keeps each card on one row) instead of two separate lists.</p>
+<p><b>Prices change when I reopen the sheet.</b>That is the live formula refreshing. Paste a copy as values (<i>Paste special → Values only</i>) to freeze a snapshot.</p>
+</div>
+<a class="btn" href="../tablegrab/">See TableGrab</a>
+<p>More on getting web data into a spreadsheet: <a href="import-table-from-website-to-google-sheets.html">IMPORTHTML for web tables in Google Sheets</a> and <a href="scrape-multiple-pages-into-excel.html">scraping many pages into Excel</a>. If you sell products yourself, the <a href="../templates/etsy-seller-profit-calculator.html">Etsy Seller Profit Calculator</a> works out your margin after fees.</p>
+</main><footer><a href="../templates/">Spreadsheet templates</a> · <a href="./">More guides</a> · <a href="../tablegrab/">TableGrab</a> · <a href="../batchgrab/">BatchGrab</a> · <a href="mailto:muhakbaryusuf.ppp@gmail.com">support</a></footer></body></html>
