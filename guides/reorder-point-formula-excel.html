@@ -1,0 +1,66 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reorder point formula in Excel and Google Sheets: safety stock, lead time and when to reorder</title><meta name="description" content="How to calculate a reorder point in a spreadsheet: average daily sales times lead time, three ways to set safety stock (fixed days, max-minus-average and the service-level formula with NORM.S.INV), how much to order with EOQ, and a reorder alert – with a worked example.">
+<link rel="canonical" href="https://abhesonic.github.io/guides/reorder-point-formula-excel.html">
+<meta property="og:title" content="Reorder point formula in Excel and Google Sheets: safety stock, lead time and when to reorder"><meta property="og:description" content="How to calculate a reorder point in a spreadsheet: average daily sales times lead time, three ways to set safety stock (fixed days, max-minus-average and the service-level formula with NORM.S.INV), how much to order with EOQ, and a reorder alert – with a worked example."><meta property="og:image" content="https://abhesonic.github.io/templates/img/inventory-stock-tracker.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Reorder point formula in Excel and Google Sheets: safety stock, lead time and when to reorder", "description": "How to calculate a reorder point in a spreadsheet: average daily sales times lead time, three ways to set safety stock (fixed days, max-minus-average and the service-level formula with NORM.S.INV), how much to order with EOQ, and a reorder alert – with a worked example.", "datePublished": "2026-12-15", "author": {"@type": "Person", "name": "Akbar (abhesonic)"}, "publisher": {"@type": "Organization", "name": "abhesonic"}}</script><style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--surface:#fff;--border:#e3e0d8;--text:#1c1b19;--muted:#6e6a61;--accent:#15803d;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--surface:#1d1c1a;--border:#34322e;--text:#edebe6;--muted:#a29e94;--accent:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:40px 16px 60px}
+nav{font-size:14px;margin-bottom:18px}nav a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,36px);line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px;margin:6px 0 18px}
+h2{font-size:21px;margin:28px 0 8px}h3{font-size:17px;margin:20px 0 6px}ul,ol{padding-left:20px}li{margin:4px 0}
+code{font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;word-break:break-word}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:15px}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}th{background:var(--surface)}
+.tw{overflow-x:auto}
+.meta{color:var(--muted);font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}footer a{color:inherit}
+</style></head><body><main>
+<nav><a href="../">abhesonic</a> · <a href="./">Guides</a></nav>
+<h1>Reorder point formula in Excel and Google Sheets: safety stock, lead time and when to reorder</h1><p class="meta">Updated 2026-12-15</p>
+<p class="lead">Running out of a best seller costs you sales; ordering too early ties up cash in boxes on a shelf. The reorder point is the stock level at which you place the next order, so the new delivery arrives just before you run out. Here is how to calculate it in a spreadsheet, from the simple version to one that allows for busy weeks and late suppliers.</p>
+<h2>The basic formula</h2>
+<p><b>Reorder point = average daily sales × lead time (in days) + safety stock</b></p>
+<p>The first part, often called <i>lead time demand</i>, is how many units you expect to sell while you wait for the supplier. Safety stock is the extra cushion for the days when you sell more than usual or the delivery is late. Without safety stock you will run out about half the time, because half of all waiting periods are busier than average.</p>
+<h2>Worked example</h2>
+<p>A small shop sells a scented candle. Over the last 30 days it sold on average <b>8 per day</b>; the busiest day was 14 and the day-to-day standard deviation is 3. The supplier usually delivers in <b>10 days</b>, at worst 14, with a standard deviation of 2 days.</p>
+<p>Lead time demand = 8 × 10 = <b>80 candles</b>. If you reorder at 80 with no cushion, an average wait uses up exactly your stock – any busier week means empty shelves. Below are three common ways to add safety stock.</p>
+<h2>Step 1: average daily sales from your sales log</h2>
+<p>Keep a <b>Sales</b> sheet with Date (A), SKU (B) and Quantity (C). On a <b>Products</b> sheet with the SKU in A2, average daily sales over the last 30 days is:</p>
+<p><code>=SUMIFS(Sales!C:C,Sales!B:B,A2,Sales!A:A,"&gt;="&amp;TODAY()-30)/30</code></p>
+<p>Divide by the number of days in the window, not by the number of days that had a sale – otherwise slow days disappear and the average comes out too high. For seasonal products, use the same weeks last year or the last 60–90 days instead of 30.</p>
+<h2>Step 2: choose a safety stock method</h2>
+<h3>A. Fixed number of days (simplest)</h3>
+<p>Keep, say, 5 extra days of sales: <code>=ROUNDUP(B2*5,0)</code> where B2 is average daily sales. For the candle that is 40, so the reorder point is 80 + 40 = <b>120</b>. Easy to explain, but it ignores how much your sales and supplier actually vary.</p>
+<h3>B. Max minus average</h3>
+<p><b>Safety stock = (max daily sales × max lead time) − (average daily sales × average lead time)</b></p>
+<p>For the candle: 14 × 14 − 8 × 10 = 196 − 80 = <b>116</b>, so the reorder point is 196. This covers the worst day happening every day <i>and</i> the slowest delivery at the same time, which rarely happens, so it usually overstocks. It is a reasonable choice for a cheap item you must never run out of.</p>
+<h3>C. Service level formula (the statistical way)</h3>
+<p><b>Safety stock = Z × standard deviation of daily sales × √lead time</b></p>
+<p>Z comes from the service level you want – the share of order cycles in which you do <i>not</i> run out. In Excel and Google Sheets: <code>=NORM.S.INV(0.95)</code> returns 1.645.</p>
+<div class="tw"><table><tr><th>Service level</th><th>Z</th></tr><tr><td>90%</td><td>1.282</td></tr><tr><td>95%</td><td>1.645</td></tr><tr><td>98%</td><td>2.054</td></tr><tr><td>99%</td><td>2.326</td></tr></table></div>
+<p>For the candle at 95%: 1.645 × 3 × √10 = 15.6, rounded up to <b>16</b>, so the reorder point is 80 + 16 = <b>96</b>. At 99% it would be 23. As a spreadsheet formula, with service level in F2, standard deviation in C2 and lead time in D2:</p>
+<p><code>=ROUNDUP(NORM.S.INV(F2)*C2*SQRT(D2),0)</code></p>
+<p>To get the standard deviation of daily sales, make a small helper table with one row per day for the last 30 days (zero-sales days included) and use <code>=SUMIFS(Sales!C:C,Sales!B:B,$A$2,Sales!A:A,E2)</code> for each date, then <code>=STDEV.S()</code> over that column. Leaving out zero days makes the result too small.</p>
+<p><b>If the supplier is also unreliable</b>, include lead-time variation too:</p>
+<p><code>=ROUNDUP(NORM.S.INV(F2)*SQRT(D2*C2^2+B2^2*G2^2),0)</code></p>
+<p>where B2 is average daily sales and G2 the standard deviation of lead time in days. For the candle: 1.645 × √(10 × 9 + 64 × 4) = 1.645 × √346 = 30.6, so safety stock <b>31</b> and reorder point <b>111</b>. Notice how much a supplier that is sometimes four days late adds.</p>
+<h2>Step 3: the reorder alert</h2>
+<p>With current stock in H2 and the reorder point in I2:</p>
+<p><code>=IF(H2&lt;=0,"Out of stock",IF(H2&lt;=I2,"Reorder","OK"))</code></p>
+<p>Add conditional formatting (yellow for "Reorder", red for "Out of stock") and filter the column to get a shopping list. Two more useful columns: <b>days of stock left</b>, <code>=IF(B2=0,"",H2/B2)</code> – 150 candles at 8 a day is 18.75 days – and stock on order, so you do not reorder twice while a delivery is already on its way. Compare <i>stock on hand + stock on order</i> with the reorder point.</p>
+<h2>Step 4: how much to order</h2>
+<p>The reorder point tells you <i>when</i>; the order quantity tells you <i>how many</i>. Many small shops simply order a fixed number of weeks of sales, or the supplier's minimum order. If ordering has a real fixed cost (shipping, admin time) the economic order quantity balances that against the cost of holding stock:</p>
+<p><b>EOQ = √(2 × yearly demand × cost per order ÷ holding cost per unit per year)</b></p>
+<p>Candle: 8 × 365 = 2,920 a year, $25 per order, $1.20 to hold one candle for a year: <code>=SQRT(2*2920*25/1.2)</code> = 348.8, so about <b>350</b> per order. EOQ assumes steady demand; treat it as a starting point and round to the supplier's case size.</p>
+<h2>Common mistakes</h2>
+<ul><li>Counting lead time from when the goods ship instead of from when you place the order. Use order date to "on the shelf, ready to sell".</li>
+<li>Never updating the numbers. Recalculate average sales and the reorder point every month, and before a busy season.</li>
+<li>One reorder point for everything. Fast sellers and slow sellers need their own numbers – that is why the formula goes on every product row.</li>
+<li>Very slow or lumpy items (a few sales a month). The service-level formula assumes fairly regular demand; for these a simple minimum (for example "keep 2") often works better.</li></ul>
+<h2>Ready-made option</h2>
+<p>The <a href="../templates/inventory-stock-tracker.html">Inventory &amp; Stock Tracker</a> (US$19, Excel and Google Sheets) keeps stock levels up to date from a purchases and sales log, flags OK / Reorder / Out of stock against the reorder point you set for each SKU, shows days of stock left and builds a Reorder List with suggested quantities, order cost and supplier lead times. Etsy sellers can pair it with the <a href="../templates/etsy-seller-profit-calculator.html">Etsy Seller Profit Calculator</a> to see what each product earns after fees.</p>
+<a class="btn" href="../templates/inventory-stock-tracker.html">See the template</a>
+</main><footer><a href="../templates/">Spreadsheet templates</a> · <a href="./">More guides</a> · <a href="../tablegrab/">TableGrab</a> · <a href="../batchgrab/">BatchGrab</a> · <a href="mailto:muhakbaryusuf.ppp@gmail.com">support</a></footer></body></html>
