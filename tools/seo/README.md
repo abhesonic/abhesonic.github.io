@@ -25,3 +25,4 @@ Published guides (do not duplicate topics):
 - sinking-funds-spreadsheet (8 Dec 2026)
 - scrape-product-prices-from-website-to-spreadsheet (11 Dec 2026)
 - reorder-point-formula-excel (15 Dec 2026)
+- paste-data-from-website-into-excel-columns (18 Dec 2026)
