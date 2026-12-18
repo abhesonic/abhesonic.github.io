@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data from a website pasted into one column? How to split it into columns in Excel and Google Sheets</title><meta name="description" content="Fix web data that lands in a single column when you paste it into Excel or Google Sheets: Text to Columns, TEXTSPLIT and SPLIT for one-line records, WRAPROWS and an INDEX formula for records stacked over several rows, cleaning hidden spaces, and the sticky delimiter that splits every paste.">
+<link rel="canonical" href="https://abhesonic.github.io/guides/paste-data-from-website-into-excel-columns.html">
+<meta property="og:title" content="Data from a website pasted into one column? How to split it into columns in Excel and Google Sheets"><meta property="og:description" content="Fix web data that lands in a single column when you paste it into Excel or Google Sheets: Text to Columns, TEXTSPLIT and SPLIT for one-line records, WRAPROWS and an INDEX formula for records stacked over several rows, cleaning hidden spaces, and the sticky delimiter that splits every paste."><meta property="og:image" content="https://abhesonic.github.io/tablegrab/screenshot.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Data from a website pasted into one column? How to split it into columns in Excel and Google Sheets", "description": "Fix web data that lands in a single column when you paste it into Excel or Google Sheets: Text to Columns, TEXTSPLIT and SPLIT for one-line records, WRAPROWS and an INDEX formula for records stacked over several rows, cleaning hidden spaces, and the sticky delimiter that splits every paste.", "datePublished": "2026-12-18", "author": {"@type": "Person", "name": "Akbar (abhesonic)"}, "publisher": {"@type": "Organization", "name": "abhesonic"}}</script><style>
+:root{color-scheme:light dark;--bg:#f6f5f2;--surface:#fff;--border:#e3e0d8;--text:#1c1b19;--muted:#6e6a61;--accent:#15803d;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;line-height:1.6}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--surface:#1d1c1a;--border:#34322e;--text:#edebe6;--muted:#a29e94;--accent:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text)}
+main{max-width:860px;margin:0 auto;padding:40px 16px 60px}
+nav{font-size:14px;margin-bottom:18px}nav a{color:var(--muted)}
+h1{font-size:clamp(26px,4.5vw,36px);line-height:1.2;letter-spacing:-.02em;margin:0 0 10px}
+.lead{font-size:18px;color:var(--muted);margin:0 0 20px}
+.btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:600;padding:12px 18px;border-radius:10px;margin:6px 0 18px}
+h2{font-size:21px;margin:28px 0 8px}ul,ol{padding-left:20px}li{margin:4px 0}
+code{font-size:14px;background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:1px 5px;word-break:break-word}
+table{border-collapse:collapse;margin:8px 0 16px;font-size:15px}td,th{border:1px solid var(--border);padding:6px 10px;text-align:left}th{background:var(--surface)}
+.meta{color:var(--muted);font-size:14px}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--muted);font-size:14px}footer a{color:inherit}
+.faq p{margin:2px 0 12px}.faq b{display:block}
+</style></head><body><main>
+<nav><a href="../">abhesonic</a> · <a href="./">Guides</a></nav>
+<h1>Data from a website pasted into one column? How to split it into columns in Excel and Google Sheets</h1><p class="meta">Updated 2026-12-18</p>
+<p class="lead">You copy a list of companies, products or contacts from a web page, paste it into a spreadsheet, and everything ends up in column A. The fix depends on which of two shapes you got. This guide shows how to tell them apart and the exact steps and formulas for each, in Excel and in Google Sheets.</p>
+
+<h2>First: which shape is your data?</h2>
+<p>Look at column A after pasting.</p>
+<table><tr><th>Shape</th><th>What you see</th><th>Fix</th></tr>
+<tr><td>A. One record per row</td><td><code>Acme Ltd, 555-0101, Boston</code> in one cell, the next record in the next row</td><td>Split each cell at a separator (comma, tab, " | ")</td></tr>
+<tr><td>B. One record over several rows</td><td><code>Acme Ltd</code> in A1, <code>555-0101</code> in A2, <code>Boston</code> in A3, then the next company</td><td>Wrap the column into rows of a fixed size</td></tr></table>
+<p>Shape A is typical for text copied from a plain list or a CSV preview. Shape B is what you usually get from "card" layouts: directories, search results and product grids, where each item is a small block rather than a table row.</p>
+
+<h2>Shape A, Excel: Text to Columns</h2>
+<ol><li>Select column A (only the cells with data).</li>
+<li>Go to <b>Data → Text to Columns</b>, choose <b>Delimited</b>, press Next.</li>
+<li>Tick the separator you see in the text. For " | " or " - " tick <b>Other</b> and type the character. Tick <b>Treat consecutive delimiters as one</b> if there are double spaces or double tabs.</li>
+<li>On the last screen, set columns such as phone numbers or ZIP codes to <b>Text</b> so Excel keeps leading zeros, then press Finish.</li></ol>
+<p>Text to Columns overwrites the columns to the right, so make sure they are empty first.</p>
+
+<h2>Shape A with a formula: TEXTSPLIT (Excel 365) and SPLIT (Google Sheets)</h2>
+<p>A formula keeps the original text untouched, which is handy when you paste new data every week.</p>
+<ul><li>Excel 365 / Excel for the web: <code>=TEXTSPLIT(A2,", ")</code> spills the parts into B2, C2, D2 and so on. For a tab use <code>=TEXTSPLIT(A2,CHAR(9))</code>. Several separators at once: <code>=TEXTSPLIT(A2,{",","|"})</code>.</li>
+<li>Google Sheets: <code>=SPLIT(A2,",")</code>. By default SPLIT treats <i>each character</i> of the separator as a separator, so <code>=SPLIT(A2," | ")</code> would also split at every space. Use <code>=SPLIT(A2," | ",FALSE)</code> to split only at the full " | ".</li>
+<li>Google Sheets also has a menu version: <b>Data → Split text to columns</b>, then pick the separator from the small box that appears.</li></ul>
+<p>Older Excel (2019 and before) has no TEXTSPLIT; use Text to Columns or Power Query (<b>Data → From Table/Range → Split Column → By Delimiter</b>).</p>
+
+<h2>Shape B: wrap one column into rows with WRAPROWS</h2>
+<p>If every record takes the same number of lines, wrapping is one formula. With three lines per record (name, phone, city) starting in A1:</p>
+<p><code>=WRAPROWS(A1:A300,3)</code></p>
+<p>This works in Excel 365, Excel for the web and Google Sheets. The result for the example above is:</p>
+<table><tr><th>Name</th><th>Phone</th><th>City</th></tr>
+<tr><td>Acme Ltd</td><td>555-0101</td><td>Boston</td></tr>
+<tr><td>Beta Co</td><td>555-0102</td><td>Denver</td></tr>
+<tr><td>Cora Inc</td><td>555-0103</td><td>Austin</td></tr></table>
+<p><b>Blank lines between records?</b> Remove them first and wrap the rest: <code>=WRAPROWS(FILTER(A1:A300,A1:A300&lt;&gt;""),3)</code>. Only do this when no field inside a record can be empty, otherwise the rows shift.</p>
+<p><b>Older Excel without WRAPROWS.</b> Put this in C1, fill it 3 columns to the right and then down:</p>
+<p><code>=INDEX($A:$A,(ROW(A1)-1)*3+COLUMN(A1))</code></p>
+<p>Row 1 picks lines 1–3, row 2 picks lines 4–6, and so on. If each record is followed by one blank line, change the <code>*3</code> to <code>*4</code> (the block is 4 lines long) but still fill only 3 columns. When you reach rows that show 0, you are past the end of the data.</p>
+<p>Once the result looks right, copy it and use <b>Paste Special → Values</b> so you can delete or overwrite the original column safely.</p>
+
+<h2>When records have different numbers of lines</h2>
+<p>This is the common failure: one company has no phone, one product has an extra "Sale" badge, and every row after it is shifted by one. Formulas cannot guess which line is missing. Two ways out:</p>
+<ul><li><b>Use the labels if the page has them.</b> If lines look like <code>Phone: 555-0101</code>, filter by label instead of position. In Excel 365, <code>=TEXTAFTER(FILTER(A:A,LEFT(A:A,6)="Phone:"),": ")</code> lists all phones; in Google Sheets use <code>=ARRAYFORMULA(REGEXEXTRACT(FILTER(A:A,LEFT(A:A,6)="Phone:"),":\s*(.*)"))</code>. This still only lines up if every record has the label.</li>
+<li><b>Copy the data in a structured way to begin with.</b> <a href="../tablegrab/">TableGrab</a>, a free Chrome extension, reads each card on the page as one row, so a missing phone number becomes an empty cell instead of shifting the next record. Open the page, click the TableGrab icon, untick the columns you do not need, then press <b>Copy</b> and paste into Excel or Sheets; the columns arrive already separated. The free version also follows Next buttons for up to 3 pages per run; Pro (one-time US$19) goes up to 500 pages and saves Excel files.</li></ul>
+
+<h2>Clean what you pasted</h2>
+<ul><li><b>Spaces that TRIM does not remove.</b> Web pages use non-breaking spaces (character 160). In Excel: <code>=TRIM(SUBSTITUTE(A2,CHAR(160)," "))</code>. In Google Sheets the same formula works.</li>
+<li><b>Numbers stored as text</b> (left-aligned, SUM gives 0): <code>=VALUE(TRIM(SUBSTITUTE(A2,CHAR(160)," ")))</code>, or select the column and run Text to Columns with no separator, which converts it in place in Excel.</li>
+<li><b>Formatting, colours and links you did not want:</b> paste with <b>Ctrl+Shift+V</b> (Google Sheets and recent Excel versions: paste values only) or <b>Paste Special → Text</b> in older Excel.</li>
+<li><b>Duplicates:</b> Excel <b>Data → Remove Duplicates</b>; Google Sheets <b>Data → Data cleanup → Remove duplicates</b>, or <code>=UNIQUE(A2:C300)</code> in both.</li></ul>
+
+<h2>The opposite problem: Excel splits every paste</h2>
+<p>Excel remembers the last Text to Columns settings for the rest of the session. If you once split at commas, plain pastes may start splitting at commas too. To reset it, select any cell with text, open <b>Data → Text to Columns</b>, choose <b>Delimited</b>, untick every separator and press Finish. Closing and reopening Excel also clears it.</p>
+
+<div class="faq">
+<p><b>Everything pasted into one cell, not one column.</b>The text contains line breaks inside a single cell. In Excel 365 use <code>=TEXTSPLIT(A1,,CHAR(10))</code> to spread it down a column (note the two commas), then wrap it as in shape B. In Google Sheets use <code>=TRANSPOSE(SPLIT(A1,CHAR(10)))</code>.</p>
+<p><b>WRAPROWS shows #N/A at the end.</b>The last record is incomplete. Add a third argument to fill the gaps: <code>=WRAPROWS(A1:A300,3,"")</code>.</p>
+<p><b>Leading zeros disappeared from ZIP codes or IDs.</b>Format the target columns as Text before splitting, or set the column to Text in step 3 of Text to Columns.</p>
+</div>
+<a class="btn" href="../tablegrab/">See TableGrab</a>
+<p>More on getting web data into a spreadsheet: <a href="extract-table-from-website-to-excel.html">extract a table from a website to Excel</a>, <a href="scrape-multiple-pages-into-excel.html">scrape many pages into Excel</a> and <a href="extract-all-links-from-webpage-to-excel.html">extract all links from a page</a>.</p>
+</main><footer><a href="../templates/">Spreadsheet templates</a> · <a href="./">More guides</a> · <a href="../tablegrab/">TableGrab</a> · <a href="../batchgrab/">BatchGrab</a> · <a href="mailto:muhakbaryusuf.ppp@gmail.com">support</a></footer></body></html>

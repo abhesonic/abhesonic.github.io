@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://abhesonic.github.io/</loc><lastmod>2026-10-29</lastmod></url>
 <url><loc>https://abhesonic.github.io/templates/</loc><lastmod>2026-10-29</lastmod></url>
-<url><loc>https://abhesonic.github.io/guides/</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://abhesonic.github.io/guides/</loc><lastmod>2026-12-18</lastmod></url>
 <url><loc>https://abhesonic.github.io/tablegrab/</loc><lastmod>2026-10-29</lastmod></url>
 <url><loc>https://abhesonic.github.io/tablegrab/buy.html</loc><lastmod>2026-10-29</lastmod></url>
 <url><loc>https://abhesonic.github.io/batchgrab/</loc><lastmod>2026-10-29</lastmod></url>
@@ -78,4 +78,5 @@
 <url><loc>https://abhesonic.github.io/templates/crypto-portfolio-profit-loss-tracker.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://abhesonic.github.io/guides/scrape-product-prices-from-website-to-spreadsheet.html</loc><lastmod>2026-12-11</lastmod></url>
 <url><loc>https://abhesonic.github.io/guides/reorder-point-formula-excel.html</loc><lastmod>2026-12-15</lastmod></url>
+<url><loc>https://abhesonic.github.io/guides/paste-data-from-website-into-excel-columns.html</loc><lastmod>2026-12-18</lastmod></url>
 </urlset>
